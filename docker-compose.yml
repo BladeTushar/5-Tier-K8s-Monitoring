@@ -1,11 +1,11 @@
 # version is now using "compose spec"
 # v2 and v3 are now combined!
 # docker-compose v1.27+ required
-
+#From looking at this docker service i can easily find that it contains vote frontend,result,redis,worker,db(postgres)
 services:
   vote:
     build: 
-      context: ./vote
+      context: ./vote #Tells from which subfolder dockerfile is extracted
       target: dev
     depends_on:
       redis:

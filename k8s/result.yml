@@ -1,9 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  name: result
   labels:
     app: result
-  name: result
 spec:
   replicas: 1
   selector:
@@ -15,8 +15,8 @@ spec:
         app: result
     spec:
       containers:
-      - image: dockersamples/examplevotingapp_result
-        name: result
+      - name: result
+        image: dockersamples/examplevotingapp_result:latest
         ports:
         - containerPort: 80
           name: result

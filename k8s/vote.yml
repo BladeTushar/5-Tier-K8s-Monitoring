@@ -1,9 +1,9 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
+  name: vote
   labels:
     app: vote
-  name: vote
 spec:
   replicas: 1
   selector:
@@ -15,8 +15,13 @@ spec:
         app: vote
     spec:
       containers:
-      - image: dockersamples/examplevotingapp_vote
-        name: vote
+      - name: vote
+        image: dockersamples/examplevotingapp_vote:latest
         ports:
         - containerPort: 80
           name: vote
+        resources:
+          requests:
+            cpu: "50m"
+          limits:
+            cpu: "200m"
