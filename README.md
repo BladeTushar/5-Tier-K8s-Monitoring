@@ -46,6 +46,58 @@ To remove them, run:
 kubectl delete -f k8s-specifications/
 ```
 
+## Run the app with Monitoring & Autoscaling
+
+To enable automated scaling (HPA) and view live health dashboards, follow these steps to spin up the observability stack.
+
+### 1. Deploy Resource Metrics & HPA
+
+Deploy the Horizontal Pod Autoscaler and the cluster Metrics Server so Kubernetes can track pod workloads:
+
+```shell
+# Apply the HPA manifest
+kubectl apply -f k8s-specifications/vote-hpa.yaml
+
+# Install the native Kubernetes Metrics Server
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+
+# (Optional for Kind/Minikube local setups) Patch metrics server to allow local insecure TLS communication
+kubectl patch deployment metrics-server -n kube-system --type='json' -p='[{"op": "add", "path": "/spec/template/spec/containers/0/args/-", "value": "--kubelet-insecure-tls"}]'
+```
+
+### 2. Deploy the Prometheus & Grafana Stack
+
+Install the cloud-native monitoring engine inside an isolated monitoring namespace using Helm:
+
+```shell
+# Add and update the community chart index
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm repo update
+
+# Install the full monitoring stack
+helm install prometheus-stack prometheus-community/kube-prometheus-stack \
+  --namespace monitoring \
+  --create-namespace
+```
+
+### 3. Access the Grafana Dashboard
+
+By default, the Grafana service runs inside the cluster. Route it to your local browser using a port-forward:
+
+```shell
+kubectl port-forward service/prometheus-stack-grafana -n monitoring 8080:80
+```
+
+* Open [http://localhost:8080](http://localhost:8080) in your browser.
+* Log in with the default username `admin`. Fetch your dynamic password using:
+
+  ```shell
+  kubectl get secret prometheus-stack-grafana -n monitoring -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+  ```
+
+* Navigate to **Dashboards** on the left menu and select the pre-installed dashboard: **Kubernetes / Compute Resources / Namespace (Pods)**.
+* Set the **Namespace** dropdown at the top to `default` to watch the real-time CPU, memory, and network graphs of your voting application workloads!
+
 ## Architecture
 
 ![Architecture diagram](architecture.excalidraw.png)
